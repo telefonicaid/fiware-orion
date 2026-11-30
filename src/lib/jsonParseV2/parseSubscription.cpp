@@ -260,6 +260,10 @@ static std::string parseSubject(ConnectionInfo* ciP, SubscriptionUpdate* subsP, 
 
   subsP->subjectProvided  = true;
 
+  // Subject is updated as a whole, so notifyOnMetadataChange is set to its default
+  // value if not included in condition (see issue #4836)
+  subsP->notifyOnMetadataChangeProvided = true;
+
   if (!subject.IsObject())
   {
     return badInput(ciP, "subject is not an object");

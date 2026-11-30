@@ -1,0 +1,305 @@
+# Copyright 2026 Telefonica Investigacion y Desarrollo, S.A.U
+#
+# This file is part of Orion Context Broker.
+#
+# Orion Context Broker is free software: you can redistribute it and/or
+# modify it under the terms of the GNU Affero General Public License as
+# published by the Free Software Foundation, either version 3 of the
+# License, or (at your option) any later version.
+#
+# Orion Context Broker is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU Affero
+# General Public License for more details.
+#
+# You should have received a copy of the GNU Affero General Public License
+# along with Orion Context Broker. If not, see http://www.gnu.org/licenses/.
+#
+# For those usages not covered by this license please contact with
+# iot_support at tid dot es
+
+# VALGRIND_READY - to mark the test ready for valgrindTestSuite.sh
+
+--NAME--
+PATCH subscription without subject keeps notifyOnMetadataChange
+
+--SHELL-INIT--
+dbInit CB
+brokerStart CB
+
+--SHELL--
+
+#
+# 01. Create subscription with notifyOnMetadataChange false
+# 02. GET subscription, see notifyOnMetadataChange false
+# 03. PATCH subscription notification, see 204 No Content
+# 04. GET subscription, see notifyOnMetadataChange false
+# 05. PATCH subscription description, see 204 No Content
+# 06. PATCH subscription status, see 204 No Content
+# 07. PATCH subscription throttling, see 204 No Content
+# 08. GET subscription, see notifyOnMetadataChange false
+#
+
+echo "01. Create subscription with notifyOnMetadataChange false"
+echo "========================================================="
+payload='{
+  "subject": {
+    "entities": [
+      {
+        "idPattern": ".*",
+        "type": "X"
+      }
+    ],
+    "condition": {
+      "attrs": [ "a" ],
+      "notifyOnMetadataChange": false
+    }
+  },
+  "notification": {
+    "http": {
+      "url": "http://localhost:1234"
+    },
+    "attrs": [ "a" ]
+  }
+}'
+orionCurl --url /v2/subscriptions --payload "$payload"
+echo
+echo
+
+
+SUB_ID=$(echo "$_responseHeaders" | grep Location | awk -F/ '{ print $4 }' | tr -d "\r\n")
+
+
+echo "02. GET subscription, see notifyOnMetadataChange false"
+echo "======================================================"
+orionCurl --url /v2/subscriptions/$SUB_ID
+echo
+echo
+
+
+echo "03. PATCH subscription notification, see 204 No Content"
+echo "======================================================="
+payload='{
+  "notification": {
+    "http": {
+      "url": "http://localhost:1234"
+    },
+    "attrs": [ "a", "b" ]
+  }
+}'
+orionCurl --url /v2/subscriptions/$SUB_ID --payload "$payload" -X PATCH
+echo
+echo
+
+
+echo "04. GET subscription, see notifyOnMetadataChange false"
+echo "======================================================"
+orionCurl --url /v2/subscriptions/$SUB_ID
+echo
+echo
+
+
+echo "05. PATCH subscription description, see 204 No Content"
+echo "======================================================"
+payload='{
+  "description": "SUB1"
+}'
+orionCurl --url /v2/subscriptions/$SUB_ID --payload "$payload" -X PATCH
+echo
+echo
+
+
+echo "06. PATCH subscription status, see 204 No Content"
+echo "================================================="
+payload='{
+  "status": "inactive"
+}'
+orionCurl --url /v2/subscriptions/$SUB_ID --payload "$payload" -X PATCH
+echo
+echo
+
+
+echo "07. PATCH subscription throttling, see 204 No Content"
+echo "====================================================="
+payload='{
+  "throttling": 5
+}'
+orionCurl --url /v2/subscriptions/$SUB_ID --payload "$payload" -X PATCH
+echo
+echo
+
+
+echo "08. GET subscription, see notifyOnMetadataChange false"
+echo "======================================================"
+orionCurl --url /v2/subscriptions/$SUB_ID
+echo
+echo
+
+
+--REGEXPECT--
+01. Create subscription with notifyOnMetadataChange false
+=========================================================
+HTTP/1.1 201 Created
+Date: REGEX(.*)
+Fiware-Correlator: REGEX([0-9a-f\-]{36})
+Location: /v2/subscriptions/REGEX([0-9a-f]{24})
+Content-Length: 0
+
+
+
+02. GET subscription, see notifyOnMetadataChange false
+======================================================
+HTTP/1.1 200 OK
+Date: REGEX(.*)
+Fiware-Correlator: REGEX([0-9a-f\-]{36})
+Content-Type: application/json
+Content-Length: 303
+
+{
+    "id": "REGEX([0-9a-f]{24})",
+    "notification": {
+        "attrs": [
+            "a"
+        ],
+        "attrsFormat": "normalized",
+        "covered": false,
+        "http": {
+            "url": "http://localhost:1234"
+        },
+        "onlyChangedAttrs": false
+    },
+    "status": "active",
+    "subject": {
+        "condition": {
+            "attrs": [
+                "a"
+            ],
+            "notifyOnMetadataChange": false
+        },
+        "entities": [
+            {
+                "idPattern": ".*",
+                "type": "X"
+            }
+        ]
+    }
+}
+
+
+03. PATCH subscription notification, see 204 No Content
+=======================================================
+HTTP/1.1 204 No Content
+Date: REGEX(.*)
+Fiware-Correlator: REGEX([0-9a-f\-]{36})
+
+
+
+04. GET subscription, see notifyOnMetadataChange false
+======================================================
+HTTP/1.1 200 OK
+Date: REGEX(.*)
+Fiware-Correlator: REGEX([0-9a-f\-]{36})
+Content-Type: application/json
+Content-Length: 307
+
+{
+    "id": "REGEX([0-9a-f]{24})",
+    "notification": {
+        "attrs": [
+            "a",
+            "b"
+        ],
+        "attrsFormat": "normalized",
+        "covered": false,
+        "http": {
+            "url": "http://localhost:1234"
+        },
+        "onlyChangedAttrs": false
+    },
+    "status": "active",
+    "subject": {
+        "condition": {
+            "attrs": [
+                "a"
+            ],
+            "notifyOnMetadataChange": false
+        },
+        "entities": [
+            {
+                "idPattern": ".*",
+                "type": "X"
+            }
+        ]
+    }
+}
+
+
+05. PATCH subscription description, see 204 No Content
+======================================================
+HTTP/1.1 204 No Content
+Date: REGEX(.*)
+Fiware-Correlator: REGEX([0-9a-f\-]{36})
+
+
+
+06. PATCH subscription status, see 204 No Content
+=================================================
+HTTP/1.1 204 No Content
+Date: REGEX(.*)
+Fiware-Correlator: REGEX([0-9a-f\-]{36})
+
+
+
+07. PATCH subscription throttling, see 204 No Content
+=====================================================
+HTTP/1.1 204 No Content
+Date: REGEX(.*)
+Fiware-Correlator: REGEX([0-9a-f\-]{36})
+
+
+
+08. GET subscription, see notifyOnMetadataChange false
+======================================================
+HTTP/1.1 200 OK
+Date: REGEX(.*)
+Fiware-Correlator: REGEX([0-9a-f\-]{36})
+Content-Type: application/json
+Content-Length: 345
+
+{
+    "description": "SUB1",
+    "id": "REGEX([0-9a-f]{24})",
+    "notification": {
+        "attrs": [
+            "a",
+            "b"
+        ],
+        "attrsFormat": "normalized",
+        "covered": false,
+        "http": {
+            "url": "http://localhost:1234"
+        },
+        "onlyChangedAttrs": false
+    },
+    "status": "inactive",
+    "subject": {
+        "condition": {
+            "attrs": [
+                "a"
+            ],
+            "notifyOnMetadataChange": false
+        },
+        "entities": [
+            {
+                "idPattern": ".*",
+                "type": "X"
+            }
+        ]
+    },
+    "throttling": 5
+}
+
+
+--TEARDOWN--
+brokerStop CB
+dbDrop CB
