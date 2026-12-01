@@ -59,7 +59,7 @@ class SubscriptionUpdate : public Subscription
     blacklistProvided(false),
     onlyChangedProvided(false),
     coveredProvided(false),
-    notifyOnMetadataChangeProvided(true)
+    notifyOnMetadataChangeProvided(false)
   {
     descriptionProvided = false;
   }
