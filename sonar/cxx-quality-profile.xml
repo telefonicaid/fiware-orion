@@ -24,9 +24,9 @@ Quality profile used by SonarQube to analyze this repository. It is applied by
 the "Sonar quality profile" workflow when a change in this file gets to master,
 overwriting any change done in the SonarQube UI.
 
-* One rule per line. Rules not listed here are not active.
-* To deactivate a rule, remove its line. To adjust it, edit its parameters or
-  its severity.
+* Rules not listed here are not active.
+* To deactivate a rule, remove its <rule> element. To adjust it, edit its
+  parameters or its severity.
 * Only the cxx and cppcheck rules are included, as these are the only tools
   whose results we send to SonarQube.
 -->
