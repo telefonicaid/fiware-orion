@@ -114,8 +114,12 @@ overwriting any change done in the SonarQube UI.
             </impacts>
             <parameters>
                 <parameter>
+                    <key>headerFormat</key>
+                    <value>^\s*(#ifndef \w+\s+#define \w+\s+)?/\*[\s*]+Copyright (\(c\) )?20\d\d Telefonica Investigacion y Desarrollo, S\.A\.U[\s*]+This file is part of Orion Context Broker\.[\s*]+Orion Context Broker is free software: you can redistribute it and/or[\s*]+modify it under the terms of the GNU Affero General Public License as[\s*]+published by the Free Software Foundation, either version 3 of the[\s*]+License, or \(at your option\) any later version\.[\s*]+Orion Context Broker is distributed in the hope that it will be useful,[\s*]+but WITHOUT ANY WARRANTY; without even the implied warranty of[\s*]+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE\. See the GNU Affero[\s*]+General Public License for more details\.[\s*]+You should have received a copy of the GNU Affero General Public License[\s*]+along with Orion Context Broker\. If not, see http://www\.gnu\.org/licenses/\.[\s*]+For those usages not covered by this license please contact with[\s*]+iot_support at tid dot es</value>
+                </parameter>
+                <parameter>
                     <key>isRegularExpression</key>
-                    <value>false</value>
+                    <value>true</value>
                 </parameter>
             </parameters>
         </rule>
