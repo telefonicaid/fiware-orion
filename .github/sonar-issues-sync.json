@@ -38,10 +38,7 @@
     "cxx:TooManyStatementsPerLine",
     "cxx:UndocumentedApi"
   ],
-  "ignoredPaths": [
-    "src/lib/logMsg/**",
-    "src/lib/parseArgs/**"
-  ],
+  "ignoredPaths": [],
   "minSeverity": "LOW",
   "excludeQualities": ["SECURITY"],
   "maxFindingsPerIssue": 25,
