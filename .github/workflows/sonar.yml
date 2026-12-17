@@ -44,13 +44,18 @@ jobs:
           format: cobertura
           fail-on-error: false
 
+      # compileInfo.h is generated at build time and contextBroker.cpp uses its macros. Without it (and without
+      # src/app in the include path) cppcheck raises unknownMacro and doesn't analyze that file
+      - name: Generate compileInfo.h
+        run: make compile_info
+
       - name: Run cppcheck
         run: |
           docker run --rm -v $(pwd):/opt/fiware-orion --entrypoint /bin/bash ${{ env.TEST_IMAGE_NAME }} -c "
             apt-get -y -q update &&
             apt-get -y -q install cppcheck &&
             cd /opt/fiware-orion &&
-            cppcheck --xml --enable=all -I src/lib/ -i src/lib/parseArgs -i src/lib/logMsg src/ 2> cppcheck-result.xml &&
+            cppcheck --xml --enable=all -I src/lib/ -I src/app/ -i src/lib/parseArgs -i src/lib/logMsg src/ 2> cppcheck-result.xml &&
             sed -i 's#/opt/fiware-orion/##g' cppcheck-result.xml
           "
 
