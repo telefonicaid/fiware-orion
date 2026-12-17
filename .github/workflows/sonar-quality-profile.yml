@@ -9,6 +9,8 @@ name: Sonar quality profile
 # * The token has to be a secret of the "Sonar Quality Profile" environment, with master as its only deployment branch.
 #   Don't define it as a repository secret: it would be available to any branch and PR of this repository
 # * No third-party actions, containers or build steps in the job, and the only action used is pinned to a commit
+#
+# NOTE: we refer to GitHub environments, i.e. the ones defined in Settings > Environments in the repository
 on:
   push:
     branches:
