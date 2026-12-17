@@ -1,0 +1,45 @@
+---
+name: Sonar quality profile
+
+# Applies sonar/cxx-quality-profile.xml to SonarQube. The profile is shared by all the analyses of the project, so it
+# is only changed from master: a PR modifying it is analyzed with the current profile until it is merged
+#
+# SONAR_PROFILE_TOKEN can change any quality profile in the SonarQube instance, so this workflow is kept apart from CI:
+#
+# * The token has to be a secret of the sonar-quality-profile environment, with master as its only deployment branch.
+#   Don't define it as a repository secret: it would be available to any branch and PR of this repository
+# * No third-party actions, containers or build steps in the job, and the only action used is pinned to a commit
+on:
+  push:
+    branches:
+      - master
+    paths:
+      - sonar/cxx-quality-profile.xml
+      - scripts/sonar_quality_profile.sh
+      - .github/workflows/sonar-quality-profile.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}
+
+jobs:
+  apply:
+    name: Apply quality profile
+    if: ${{ github.repository == 'telefonicaid/fiware-orion' && github.ref == 'refs/heads/master' }}
+    runs-on: ubuntu-22.04
+    timeout-minutes: 5
+    environment: sonar-quality-profile
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+        with:
+          persist-credentials: false
+
+      - name: Apply quality profile
+        env:
+          SONAR_PROFILE_TOKEN: ${{ secrets.SONAR_PROFILE_TOKEN }}
+        run: scripts/sonar_quality_profile.sh
