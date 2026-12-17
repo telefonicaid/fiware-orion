@@ -37,8 +37,9 @@ PROFILE_FILE=sonar/cxx-quality-profile.xml
 
 HOST_URL=$(sed -n 's/^sonar.host.url=//p' sonar-project.properties)
 PROJECT_KEY=$(sed -n 's/^sonar.projectKey=//p' sonar-project.properties)
-PROFILE_NAME=$(sed -n 's:^<name>\(.*\)</name>$:\1:p' $PROFILE_FILE)
-EXPECTED=$(grep -c '^<rule>' $PROFILE_FILE)
+# Parsed as XML, so the script doesn't depend on how the file is formatted
+PROFILE_NAME=$(python3 -c 'import sys, xml.etree.ElementTree as ET; print(ET.parse(sys.argv[1]).findtext("name"))' $PROFILE_FILE)
+EXPECTED=$(python3 -c 'import sys, xml.etree.ElementTree as ET; print(len(ET.parse(sys.argv[1]).findall("rules/rule")))' $PROFILE_FILE)
 
 # The token is passed through stdin, as the command line is visible to other processes. Only HTTPS is allowed and
 # redirections are not followed
