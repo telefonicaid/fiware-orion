@@ -6,7 +6,7 @@ name: Sonar quality profile
 #
 # SONAR_PROFILE_TOKEN can change any quality profile in the SonarQube instance, so this workflow is kept apart from CI:
 #
-# * The token has to be a secret of the sonar-quality-profile environment, with master as its only deployment branch.
+# * The token has to be a secret of the "Sonar Quality Profile" environment, with master as its only deployment branch.
 #   Don't define it as a repository secret: it would be available to any branch and PR of this repository
 # * No third-party actions, containers or build steps in the job, and the only action used is pinned to a commit
 on:
@@ -31,7 +31,7 @@ jobs:
     if: ${{ github.repository == 'telefonicaid/fiware-orion' && github.ref == 'refs/heads/master' }}
     runs-on: ubuntu-22.04
     timeout-minutes: 5
-    environment: sonar-quality-profile
+    environment: Sonar Quality Profile
 
     steps:
       - name: Checkout code
