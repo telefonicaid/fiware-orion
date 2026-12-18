@@ -24,7 +24,6 @@
     "cppcheck:unusedFunction",
     "cppcheck:useStlAlgorithm",
     "cxx:FileComplexity",
-    "cxx:FileHeader",
     "cxx:FileName",
     "cxx:FixmeTagPresence",
     "cxx:FunctionCognitiveComplexity",
